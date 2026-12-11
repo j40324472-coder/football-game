@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Game</title>
+<style>
+body {
+  margin: 0;
+  background: #101820;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+h2 { color: #35e879; }
+canvas {
+  width: 95%;
+  max-width: 500px;
+  background: #168b42;
+  border: 3px solid white;
+  border-radius: 12px;
+  touch-action: none;
+}
+.controls {
+  margin: 15px auto;
+  display: grid;
+  grid-template-columns: repeat(3, 65px);
+  gap: 8px;
+  justify-content: center;
+}
+button {
+  background: #2478e8;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 17px;
+  font-size: 20px;
+}
+#shoot { background: #e83c35; }
+</style>
+</head>
+<body>
+<h2>⚽ Football Game</h2>
+<p>الأهداف: <span id="score">0</span></p>
+<canvas id="game" width="360" height="500"></canvas>
+<div class="controls">
+  <span></span><button id="up">⬆️</button><span></span>
+  <button id="left">⬅️</button>
+  <button id="shoot">⚽</button>
+  <button id="right">➡️</button>
+  <span></span><button id="down">⬇️</button><span></span>
+</div>
+<p>حرّك اللاعب وسدّد الكرة نحو المرمى!</p>
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+let player = {x:180,y:390};
+let ball = {x:180,y:350,vx:0,vy:0};
+let score = 0;
+let keys = {};
+function control(id,key) {
+ const b = document.getElementById(id);
+ b.onpointerdown = e => { e.preventDefault(); keys[key]=true; };
+ b.onpointerup = b.onpointerleave =
+ b.onpointercancel = () => keys[key]=false;
+}
+control("up","up");
+control("down","down");
+control("left","left");
+control("right","right");
+document.getElementById("shoot").onclick = () => {
+ if (Math.abs(ball.x-player.x)<45 &&
+     Math.abs(ball.y-player.y)<65) {
+   ball.vy=-9;
+   ball.vx=(180-player.x)*0.07;
+ }
+};
+function draw() {
+ ctx.clearRect(0,0,360,500);
+ ctx.strokeStyle="white";
+ ctx.lineWidth=3;
+ ctx.strokeRect(5,5,350,490);
+ ctx.strokeRect(105,5,150,55);
+ ctx.strokeRect(105,440,150,55);
+ ctx.beginPath();
+ ctx.arc(180,250,55,0,Math.PI*2);
+ ctx.stroke();
+ ctx.fillStyle="white";
+ ctx.font="20px Arial";
+ ctx.fillText("GOAL",155,35);
+ if(keys.up) player.y-=3;
+ if(keys.down) player.y+=3;
+ if(keys.left) player.x-=3;
+ if(keys.right) player.x+=3;
+ player.x=Math.max(20,Math.min(340,player.x));
+ player.y=Math.max(80,Math.min(480,player.y));
+ ball.x+=ball.vx;
+ ball.y+=ball.vy;
+ ball.vx*=0.98;
+ ball.vy*=0.98;
+ if(ball.x<12||ball.x>348) ball.vx*=-0.8;
+ if(ball.y>490) {ball.y=490;ball.vy*=-0.7;}
+ if(ball.y<5) {
+   if(ball.x>105&&ball.x<255) {
+     score++;
+     document.getElementById("score").textContent=score;
+   }
+   ball.x=180;ball.y=350;ball.vx=0;ball.vy=0;
+ }
+ ctx.fillStyle="#ffcc00";
+ ctx.beginPath();
+ ctx.arc(player.x,player.y,15,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle="white";
+ ctx.font="18px Arial";
+ ctx.fillText("👤",player.x-10,player.y+7);
+ ctx.font="24px Arial";
+ ctx.fillText("⚽",ball.x-12,ball.y+9);
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
